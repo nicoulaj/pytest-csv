@@ -21,6 +21,8 @@ import os
 
 import pytest
 
+from .column import BUILTIN_COLUMNS_REGISTRY, MESSAGE, STATUS, SUCCESS
+
 
 class CSVReporter:
     def __init__(self, csv_path, columns, delimiter, quote_char):
@@ -39,14 +41,22 @@ class CSVReporter:
         if report.when != 'call' and report.passed:
             return
 
+        report._csv_outcome = report.outcome
         report._csv_rows = {
             column_id: dict(column(item, report)) if callable(column) else {column_id: str(column)}
             for column_id, column in self._columns.items()
         }
 
+    # After the terminal reporter, which changes the outcome of the tests containing failed subtests.
+    @pytest.hookimpl(trylast=True)
     def pytest_runtest_logreport(self, report):
         rows = getattr(report, '_csv_rows', None)
         if rows is not None:
+            if report.outcome != report._csv_outcome:
+                for column_id in (STATUS, SUCCESS, MESSAGE):
+                    # These builtin columns do not use the item, which is not available with pytest-xdist.
+                    if self._columns.get(column_id) is BUILTIN_COLUMNS_REGISTRY[column_id]:
+                        rows[column_id] = dict(self._columns[column_id](None, report))
             self._rows.append(rows)
         elif report.when == '???':
             # A worker crashed, and xdist called logreport with a fake report the master generated

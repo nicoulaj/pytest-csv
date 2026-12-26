@@ -1,0 +1,11 @@
+# uv installs Python itself, see .python-version.
+[tools]
+uv = "0.14.0"
+
+[tasks.test]
+description = "Tests, optionally filtered: mise run test tests/test_cli.py"
+run = "uv run --locked pytest --numprocesses auto"
+
+[tasks.build]
+description = "Build the source distribution and wheel in dist"
+run = "uv build"

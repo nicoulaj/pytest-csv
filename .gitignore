@@ -26,7 +26,8 @@ dist/
 MANIFEST
 *.egg-info/
 *.egg/
-.tox/
+.venv/
+.ruff_cache/
 .cache/
 .idea/
 *.ipr

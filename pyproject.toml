@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pytest-csv"
+dynamic = ["version"]
+description = "CSV output for pytest."
+readme = "README.rst"
+license = "GPL-3.0-or-later"
+license-files = ["COPYING"]
+authors = [{ name = "Julien Nicoulaud", email = "julien.nicoulaud@gmail.com" }]
+keywords = ["pytest", "csv", "tsv", "report"]
+requires-python = ">=3.11"
+dependencies = ["pytest>=8", "six>=1.0.0"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX",
+    "Operating System :: Unix",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.entry-points.pytest11]
+pytest_csv = "pytest_csv._plugin"
+
+[project.urls]
+Homepage = "https://github.com/nicoulaj/pytest-csv"
+Issues = "https://github.com/nicoulaj/pytest-csv/issues"
+Changelog = "https://github.com/nicoulaj/pytest-csv/releases"
+
+[dependency-groups]
+dev = [
+    "coverage[toml]>=7",
+    "pytest-timeout>=2.2",
+    "pytest-xdist>=3.6",
+    "tabulate>=0.9",
+]
+
+[tool.hatch.version]
+path = "pytest_csv/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.*"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["pytest_csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 60
+addopts = ["--strict-markers", "--strict-config"]

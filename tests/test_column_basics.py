@@ -21,11 +21,12 @@ import pytest
 from pytest_csv.column import *
 from ._utils import assert_csv_equal
 
-STANDARD_COLUMNS = set(BUILTIN_COLUMNS_REGISTRY.keys()) - {MARKERS_WITH_ARGS,
-                                                           MARKERS_AS_COLUMNS,
-                                                           MARKERS_ARGS_AS_COLUMNS,
-                                                           PROPERTIES_AS_COLUMNS,
-                                                           PARAMETERS_AS_COLUMNS}
+# Sorted because all the pytest-xdist workers must collect the tests in the same order.
+STANDARD_COLUMNS = sorted(set(BUILTIN_COLUMNS_REGISTRY.keys()) - {MARKERS_WITH_ARGS,
+                                                                  MARKERS_AS_COLUMNS,
+                                                                  MARKERS_ARGS_AS_COLUMNS,
+                                                                  PROPERTIES_AS_COLUMNS,
+                                                                  PARAMETERS_AS_COLUMNS})
 
 
 @pytest.mark.parametrize('column', STANDARD_COLUMNS, ids=str)

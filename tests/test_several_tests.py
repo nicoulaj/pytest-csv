@@ -21,7 +21,7 @@ from ._utils import assert_csv_equal, assert_no_blank_line
 
 
 def test_several_tests(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
 
@@ -30,7 +30,7 @@ def test_several_tests(testdir):
 
         def test_03():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
@@ -72,5 +72,5 @@ def test_several_tests(testdir):
             (STATUS, PASSED),
             (MESSAGE, ''),
             (DURATION, r'.*'),
-        ]
+        ],
     )

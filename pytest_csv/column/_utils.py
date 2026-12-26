@@ -24,16 +24,19 @@ import os
 import six
 
 __NODE_ID__ = re.compile(
-    r'(?P<module>.+)\.py(?:::(?P<class>[^:]+)(?:::.+)?)?::(?P<function>[^\[]+)(?:\[(?P<params>.*)\])?')
+    r'(?P<module>.+)\.py(?:::(?P<class>[^:]+)(?:::.+)?)?::(?P<function>[^\[]+)(?:\[(?P<params>.*)\])?'
+)
 
 
 def parse_node_id(node_id):
     match = re.search(__NODE_ID__, node_id)
     if match:
-        return match.group('module').replace('/', '.'), \
-               match.group('class') or '', \
-               match.group('function'), \
-               match.group('params') or ''
+        return (
+            match.group('module').replace('/', '.'),
+            match.group('class') or '',
+            match.group('function'),
+            match.group('params') or '',
+        )
     raise Exception('Failed parsing pytest node id: "%s"' % node_id)
 
 
@@ -42,7 +45,7 @@ def get_user():
         return getpass.getuser()
     except:
         # workaround for https://bugs.python.org/issue32731
-        return os.path.basename(os.path.expanduser("~"))
+        return os.path.basename(os.path.expanduser('~'))
 
 
 def get_test_doc(item):
@@ -62,6 +65,7 @@ def get_test_markers(item):
 
     # pytest <3.8 backward compatibility
     from _pytest.mark import MarkInfo
+
     return [v for v in six.itervalues(item.keywords) if isinstance(v, MarkInfo)]
 
 
@@ -72,7 +76,6 @@ def format_mark_info(mark, with_args=True):
 
 
 def format_mark_info_args(mark):
-    return ','.join(chain(
-        (str(arg) for arg in mark.args),
-        ('%s=%s' % (k, v) for k, v in sorted(six.iteritems(mark.kwargs)))
-    ))
+    return ','.join(
+        chain((str(arg) for arg in mark.args), ('%s=%s' % (k, v) for k, v in sorted(six.iteritems(mark.kwargs))))
+    )

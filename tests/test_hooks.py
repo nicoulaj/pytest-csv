@@ -28,20 +28,22 @@ def test_register_custom_column_constant(testdir):
             columns['my_column'] = 'foobar'
         """)
 
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,my_column')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,my_column')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_register_custom_column_constant.py::test_01'),
-        ('my_column', 'foobar'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_register_custom_column_constant.py::test_01'),
+            ('my_column', 'foobar'),
+        ],
+    )
 
 
 def test_register_custom_column_lambda(testdir):
@@ -50,20 +52,22 @@ def test_register_custom_column_lambda(testdir):
             columns['my_column'] = lambda item, report: {'my column': report.nodeid}
         """)
 
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,my_column')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,my_column')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_register_custom_column_lambda.py::test_01'),
-        ('my column', '.*test_register_custom_column_lambda.py::test_01'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_register_custom_column_lambda.py::test_01'),
+            ('my column', '.*test_register_custom_column_lambda.py::test_01'),
+        ],
+    )
 
 
 def test_register_custom_column_function(testdir):
@@ -76,20 +80,22 @@ def test_register_custom_column_function(testdir):
             columns['my_column'] = my_column
         """)
 
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,my_column')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,my_column')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_register_custom_column_function.py::test_01'),
-        ('my column', '.*test_register_custom_column_function.py::test_01'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_register_custom_column_function.py::test_01'),
+            ('my column', '.*test_register_custom_column_function.py::test_01'),
+        ],
+    )
 
 
 def test_register_custom_column_generator(testdir):
@@ -103,21 +109,23 @@ def test_register_custom_column_generator(testdir):
             columns['my_columns'] = my_columns
         """)
 
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,my_columns')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,my_columns')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_register_custom_column_generator.py::test_01'),
-        ('my column 1', '.*test_register_custom_column_generator.py::test_01'),
-        ('my column 2', '42'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_register_custom_column_generator.py::test_01'),
+            ('my column 1', '.*test_register_custom_column_generator.py::test_01'),
+            ('my column 2', '42'),
+        ],
+    )
 
 
 def test_csv_written(testdir):
@@ -128,10 +136,10 @@ def test_csv_written(testdir):
             shutil.copy(csv_path, csv_path + '.1')
         """)
 
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 

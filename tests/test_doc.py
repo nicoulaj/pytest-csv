@@ -31,17 +31,20 @@ def test_with_doc(testdir):
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_with_doc.py::test_01'),
-        (MODULE, r'.*test_with_doc'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_with_doc.py'),
-        (DOC, 'This is my test.'),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_with_doc.py::test_01'),
+            (MODULE, r'.*test_with_doc'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_with_doc.py'),
+            (DOC, 'This is my test.'),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_with_multiline_doc(testdir):
@@ -59,14 +62,17 @@ def test_with_multiline_doc(testdir):
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_with_multiline_doc.py::test_01'),
-        (MODULE, r'.*test_with_multiline_doc'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_with_multiline_doc.py'),
-        (DOC, 'This is my test..*It doesn\'t test much.*'),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_with_multiline_doc.py::test_01'),
+            (MODULE, r'.*test_with_multiline_doc'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_with_multiline_doc.py'),
+            (DOC, "This is my test..*It doesn't test much.*"),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )

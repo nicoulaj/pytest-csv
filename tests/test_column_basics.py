@@ -22,19 +22,18 @@ from pytest_csv.column import *
 from ._utils import assert_csv_equal
 
 # Sorted because all the pytest-xdist workers must collect the tests in the same order.
-STANDARD_COLUMNS = sorted(set(BUILTIN_COLUMNS_REGISTRY.keys()) - {MARKERS_WITH_ARGS,
-                                                                  MARKERS_AS_COLUMNS,
-                                                                  MARKERS_ARGS_AS_COLUMNS,
-                                                                  PROPERTIES_AS_COLUMNS,
-                                                                  PARAMETERS_AS_COLUMNS})
+STANDARD_COLUMNS = sorted(
+    set(BUILTIN_COLUMNS_REGISTRY.keys())
+    - {MARKERS_WITH_ARGS, MARKERS_AS_COLUMNS, MARKERS_ARGS_AS_COLUMNS, PROPERTIES_AS_COLUMNS, PARAMETERS_AS_COLUMNS}
+)
 
 
 @pytest.mark.parametrize('column', STANDARD_COLUMNS, ids=str)
 def test_column(testdir, column):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', ID, column)
 
@@ -44,10 +43,10 @@ def test_column(testdir, column):
 
 
 def test_all_columns_enabled(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', ','.join(STANDARD_COLUMNS))
 
@@ -58,10 +57,10 @@ def test_all_columns_enabled(testdir):
 
 @pytest.mark.parametrize('column', STANDARD_COLUMNS, ids=str)
 def test_column_duplicated(testdir, column):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', ID, column, column)
 

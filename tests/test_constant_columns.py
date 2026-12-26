@@ -26,96 +26,106 @@ from ._utils import assert_csv_equal
 
 
 def test_column_host(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status,host')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status,host')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_column_host'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-        (HOST, platform.node()),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_column_host'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+            (HOST, platform.node()),
+        ],
+    )
 
 
 @pytest.mark.skipif(sys.platform == 'win32', reason='get_user() is not reliable on windows')
 def test_column_user(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status,user')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status,user')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_column_user'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-        (USER, get_user()),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_column_user'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+            (USER, get_user()),
+        ],
+    )
 
 
 def test_column_system(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status,system')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status,system')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_column_system'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-        (SYSTEM, platform.system()),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_column_system'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+            (SYSTEM, platform.system()),
+        ],
+    )
 
 
 def test_column_python_implementation(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status,python_implementation')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status,python_implementation')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_column_python_implementation'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-        (PYTHON_IMPLEMENTATION, platform.python_implementation()),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_column_python_implementation'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+            (PYTHON_IMPLEMENTATION, platform.python_implementation()),
+        ],
+    )
 
 
 def test_column_python_version(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status,python_version')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status,python_version')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_column_python_version'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-        (PYTHON_VERSION, platform.python_version()),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_column_python_version'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+            (PYTHON_VERSION, platform.python_version()),
+        ],
+    )

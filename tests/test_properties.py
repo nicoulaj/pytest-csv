@@ -26,44 +26,39 @@ pytestmark = pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason
 
 
 def test_record_property(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01(record_property):
             record_property("example_key", 1)
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,properties')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,properties')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_record_property.py::test_01'),
-        (PROPERTIES, 'example_key=1'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_record_property.py::test_01'),
+            (PROPERTIES, 'example_key=1'),
+        ],
+    )
 
 
 def test_record_property_as_columns(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01(record_property):
             pass
 
         def test_02(record_property):
             record_property("example_key", 1)
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,properties_as_columns')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,properties_as_columns')
 
     result.assert_outcomes(passed=2)
 
     assert_csv_equal(
         'tests.csv',
-        [
-            (ID, '.*test_record_property_as_columns.py::test_01'),
-            ('example_key', '')
-        ],
-        [
-            (ID, '.*test_record_property_as_columns.py::test_02'),
-            ('example_key', '1')
-        ]
+        [(ID, '.*test_record_property_as_columns.py::test_01'), ('example_key', '')],
+        [(ID, '.*test_record_property_as_columns.py::test_02'), ('example_key', '1')],
     )

@@ -21,77 +21,86 @@ from ._utils import assert_csv_equal
 
 
 def test_skipped_with_message(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.skip('this test is broken')
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(skipped=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_skipped_with_message.py::test_01'),
-        (MODULE, r'.*test_skipped_with_message'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_skipped_with_message.py'),
-        (DOC, ''),
-        (MARKERS, 'skip'),
-        (STATUS, SKIPPED),
-        (MESSAGE, '.*this test is broken.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_skipped_with_message.py::test_01'),
+            (MODULE, r'.*test_skipped_with_message'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_skipped_with_message.py'),
+            (DOC, ''),
+            (MARKERS, 'skip'),
+            (STATUS, SKIPPED),
+            (MESSAGE, '.*this test is broken.*'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_xfail_with_message(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.xfail(reason='this test is expected to fail')
         def test_01():
             raise Exception()
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(xfailed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_xfail_with_message.py::test_01'),
-        (MODULE, r'.*test_xfail_with_message'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_xfail_with_message.py'),
-        (DOC, ''),
-        (MARKERS, 'xfail'),
-        (STATUS, XFAILED),
-        (MESSAGE, r'.*this test is expected to fail.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_xfail_with_message.py::test_01'),
+            (MODULE, r'.*test_xfail_with_message'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_xfail_with_message.py'),
+            (DOC, ''),
+            (MARKERS, 'xfail'),
+            (STATUS, XFAILED),
+            (MESSAGE, r'.*this test is expected to fail.*'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_fail_with_message_without_trace(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         def test_01():
             pytest.fail('this test fails', pytrace=False)
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(failed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_fail_with_message_without_trace.py::test_01'),
-        (MODULE, r'.*test_fail_with_message_without_trace'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_fail_with_message_without_trace.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, FAILED),
-        (MESSAGE, r'.*this test fails.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_fail_with_message_without_trace.py::test_01'),
+            (MODULE, r'.*test_fail_with_message_without_trace'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_fail_with_message_without_trace.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, FAILED),
+            (MESSAGE, r'.*this test fails.*'),
+            (DURATION, r'.*'),
+        ],
+    )

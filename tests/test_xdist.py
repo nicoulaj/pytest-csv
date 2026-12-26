@@ -24,30 +24,33 @@ from ._utils import assert_csv_equal
 
 
 def test_with_xdist(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '-n', '2')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_with_xdist.py::test_01'),
-        (MODULE, r'.*test_with_xdist'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_with_xdist.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_with_xdist.py::test_01'),
+            (MODULE, r'.*test_with_xdist'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_with_xdist.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_with_xdist_several_tests(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
 
@@ -56,7 +59,7 @@ def test_with_xdist_several_tests(testdir):
 
         def test_03():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '-n', '2')
 
@@ -96,13 +99,13 @@ def test_with_xdist_several_tests(testdir):
             (STATUS, PASSED),
             (MESSAGE, ''),
             (DURATION, r'.*'),
-        ]
+        ],
     )
 
 
-@pytest.mark.skip(reason="TODO: add support for order independent assert")
+@pytest.mark.skip(reason='TODO: add support for order independent assert')
 def test_with_xdist_parametrized(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
         @pytest.mark.parametrize("a,b", [
             (1, 'foo'),
@@ -111,11 +114,9 @@ def test_with_xdist_parametrized(testdir):
         ])
         def test_01(a,b):
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,parameters_as_columns')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,parameters_as_columns')
 
     result.assert_outcomes(passed=3)
 
@@ -135,61 +136,51 @@ def test_with_xdist_parametrized(testdir):
             (ID, r'.*test_with_xdist_parametrized.py::test_01\[5-baz\]'),
             ('a', '5'),
             ('b', 'baz'),
-        ]
-    )
-
-
-@pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
-def test_with_xdist_properties(testdir):
-    testdir.makepyfile('''
-        def test_01(record_property):
-            record_property("example_key", 1415)
-    ''')
-
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,properties_as_columns')
-
-    result.assert_outcomes(passed=1)
-
-    assert_csv_equal(
-        'tests.csv',
-        [
-            (ID, '.*test_with_xdist_properties.py::test_01'),
-            ('example_key', '1415')
         ],
     )
 
 
 @pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
-@pytest.mark.xfail(reason="not a pytest-csv issue, what you put in record_property must be serializable")
+def test_with_xdist_properties(testdir):
+    testdir.makepyfile("""
+        def test_01(record_property):
+            record_property("example_key", 1415)
+    """)
+
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,properties_as_columns')
+
+    result.assert_outcomes(passed=1)
+
+    assert_csv_equal(
+        'tests.csv',
+        [(ID, '.*test_with_xdist_properties.py::test_01'), ('example_key', '1415')],
+    )
+
+
+@pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
+@pytest.mark.xfail(reason='not a pytest-csv issue, what you put in record_property must be serializable')
 def test_with_xdist_properties_non_serializable(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01(record_property):
 
             class MyClass(object):
                 pass
 
             record_property("example_key", MyClass)
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,properties_as_columns')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,properties_as_columns')
 
     result.assert_outcomes(passed=1)
 
     assert_csv_equal(
         'tests.csv',
-        [
-            (ID, '.*test_with_xdist_properties.py::test_01'),
-            ('example_key', 'MyClass')
-        ],
+        [(ID, '.*test_with_xdist_properties.py::test_01'), ('example_key', 'MyClass')],
     )
 
 
 def test_with_xdist_parametrized_non_serializable_parameters(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
 
         class MyClass(object):
             pass
@@ -198,11 +189,9 @@ def test_with_xdist_parametrized_non_serializable_parameters(testdir):
         @pytest.mark.parametrize("a", [MyClass])
         def test_01(a):
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,parameters')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,parameters')
 
     result.assert_outcomes(passed=1)
 
@@ -210,13 +199,13 @@ def test_with_xdist_parametrized_non_serializable_parameters(testdir):
         'tests.csv',
         [
             (ID, r'.*test_with_xdist_parametrized_non_serializable_parameters.py::test_01\[MyClass\]'),
-            ('parameters', 'a=<class \'test_with_xdist_parametrized_non_serializable_parameters.MyClass\'>'),
+            ('parameters', "a=<class 'test_with_xdist_parametrized_non_serializable_parameters.MyClass'>"),
         ],
     )
 
 
 def test_with_xdist_custom_markers_with_args(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.my_marker_01('foobar')
@@ -224,22 +213,23 @@ def test_with_xdist_custom_markers_with_args(testdir):
         @pytest.mark.my_marker_03(21,'foo',a=32,b='test')
         def test_01():
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,markers_with_args')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,markers_with_args')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, r'.*test_with_xdist_custom_markers_with_args.py::test_01'),
-        (MARKERS, r'my_marker_01\(foobar\),my_marker_02\(a=45,b=test\),my_marker_03\(21,foo,a=32,b=test\)'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, r'.*test_with_xdist_custom_markers_with_args.py::test_01'),
+            (MARKERS, r'my_marker_01\(foobar\),my_marker_02\(a=45,b=test\),my_marker_03\(21,foo,a=32,b=test\)'),
+        ],
+    )
 
 
 def test_with_xdist_custom_markers_as_columns(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.my_marker_01('foobar')
@@ -247,24 +237,25 @@ def test_with_xdist_custom_markers_as_columns(testdir):
         @pytest.mark.my_marker_03(21,'foo',a=32,b='test')
         def test_01():
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,markers_as_columns')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,markers_as_columns')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_with_xdist_custom_markers_as_columns.py::test_01'),
-        ('my_marker_01', 'foobar'),
-        ('my_marker_02', 'a=32,b=test'),
-        ('my_marker_03', '21,foo,a=32,b=test'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_with_xdist_custom_markers_as_columns.py::test_01'),
+            ('my_marker_01', 'foobar'),
+            ('my_marker_02', 'a=32,b=test'),
+            ('my_marker_03', '21,foo,a=32,b=test'),
+        ],
+    )
 
 
 def test_with_xdist_custom_markers_args_as_columns(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.my_marker_01('foobar')
@@ -272,24 +263,25 @@ def test_with_xdist_custom_markers_args_as_columns(testdir):
         @pytest.mark.my_marker_03(21,'foo',a=32,b='test')
         def test_01():
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('-n', '2',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'id,markers_args_as_columns')
+    result = testdir.runpytest('-n', '2', '--csv', 'tests.csv', '--csv-columns', 'id,markers_args_as_columns')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_with_xdist_custom_markers_args_as_columns.py::test_01'),
-        ('my_marker_01.0', 'foobar'),
-        ('my_marker_02.a', '32'),
-        ('my_marker_02.b', 'test'),
-        ('my_marker_03.0', '21'),
-        ('my_marker_03.1', 'foo'),
-        ('my_marker_03.a', '32'),
-        ('my_marker_03.b', 'test'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_with_xdist_custom_markers_args_as_columns.py::test_01'),
+            ('my_marker_01.0', 'foobar'),
+            ('my_marker_02.a', '32'),
+            ('my_marker_02.b', 'test'),
+            ('my_marker_03.0', '21'),
+            ('my_marker_03.1', 'foo'),
+            ('my_marker_03.a', '32'),
+            ('my_marker_03.b', 'test'),
+        ],
+    )
 
 
 def test_with_xdist_worker_crash_produces_row(testdir):

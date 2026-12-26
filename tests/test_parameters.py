@@ -21,7 +21,7 @@ from ._utils import assert_csv_equal
 
 
 def test_with_parameters(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
         @pytest.mark.parametrize("a,b", [
             (1, 'foo'),
@@ -30,7 +30,7 @@ def test_with_parameters(testdir):
         ])
         def test_01(a,b):
             assert True
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
@@ -70,12 +70,12 @@ def test_with_parameters(testdir):
             (STATUS, PASSED),
             (MESSAGE, ''),
             (DURATION, r'.*'),
-        ]
+        ],
     )
 
 
 def test_with_parameters_column(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
         @pytest.mark.parametrize("a,b", [
             (1, 'foo'),
@@ -84,10 +84,9 @@ def test_with_parameters_column(testdir):
         ])
         def test_01(a,b):
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,parameters')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,parameters')
 
     result.assert_outcomes(passed=3)
 
@@ -104,12 +103,12 @@ def test_with_parameters_column(testdir):
         [
             (ID, r'.*test_with_parameters_column.py::test_01\[5-baz\]'),
             (PARAMETERS, 'a=5,b=baz'),
-        ]
+        ],
     )
 
 
 def test_with_parameters_as_columns(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
         @pytest.mark.parametrize("a,b", [
             (1, 'foo'),
@@ -118,10 +117,9 @@ def test_with_parameters_as_columns(testdir):
         ])
         def test_01(a,b):
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,parameters_as_columns')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,parameters_as_columns')
 
     result.assert_outcomes(passed=3)
 
@@ -141,12 +139,12 @@ def test_with_parameters_as_columns(testdir):
             (ID, r'.*test_with_parameters_as_columns.py::test_01\[5-baz\]'),
             ('a', '5'),
             ('b', 'baz'),
-        ]
+        ],
     )
 
 
 def test_with_parameters_as_columns_and_fixtures(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
         @pytest.mark.parametrize("a,b", [
             (1, 'foo'),
@@ -155,10 +153,9 @@ def test_with_parameters_as_columns_and_fixtures(testdir):
         ])
         def test_01(request,a,b):
             assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,parameters_as_columns')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,parameters_as_columns')
 
     result.assert_outcomes(passed=3)
 
@@ -178,5 +175,5 @@ def test_with_parameters_as_columns_and_fixtures(testdir):
             (ID, r'.*test_with_parameters_as_columns_and_fixtures.py::test_01\[5-baz\]'),
             ('a', '5'),
             ('b', 'baz'),
-        ]
+        ],
     )

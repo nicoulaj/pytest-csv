@@ -23,8 +23,14 @@ import six
 
 from ._ids import *
 from ._status import *
-from ._utils import parse_node_id, get_test_doc, get_test_args, get_test_markers, format_mark_info, \
-    format_mark_info_args
+from ._utils import (
+    parse_node_id,
+    get_test_doc,
+    get_test_args,
+    get_test_markers,
+    format_mark_info,
+    format_mark_info_args,
+)
 
 
 def column_id(item, report):
@@ -107,13 +113,17 @@ def column_duration_formatted(item, report):
 
 
 def column_markers(item, report):
-    yield MARKERS, ','.join(format_mark_info(mark, False)
-                            for mark in sorted(get_test_markers(item), key=lambda mark: mark.name))
+    yield (
+        MARKERS,
+        ','.join(format_mark_info(mark, False) for mark in sorted(get_test_markers(item), key=lambda mark: mark.name)),
+    )
 
 
 def column_markers_with_args(item, report):
-    yield MARKERS, ','.join(format_mark_info(mark, True)
-                            for mark in sorted(get_test_markers(item), key=lambda mark: mark.name))
+    yield (
+        MARKERS,
+        ','.join(format_mark_info(mark, True) for mark in sorted(get_test_markers(item), key=lambda mark: mark.name)),
+    )
 
 
 def column_markers_as_columns(item, report):

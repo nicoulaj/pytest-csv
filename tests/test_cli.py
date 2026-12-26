@@ -21,111 +21,120 @@ from ._utils import assert_csv_equal
 
 
 def test_custom_columns_01(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name,status')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_custom_columns_01'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_custom_columns_01'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+        ],
+    )
 
 
 def test_custom_columns_02(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module', 'name', 'status')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module', 'name', 'status')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_custom_columns_02'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_custom_columns_02'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+        ],
+    )
 
 
 def test_custom_columns_03(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'module,name', 'status')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'module,name', 'status')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_custom_columns_03'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_custom_columns_03'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+        ],
+    )
 
 
 def test_custom_columns_04(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', ' module  , name', ' status')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', ' module  , name', ' status')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*test_custom_columns_04'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*test_custom_columns_04'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+        ],
+    )
 
 
 def test_add_columns_01(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-add-columns', 'host,user')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-add-columns', 'host,user')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_add_columns_01.py::test_01'),
-        (MODULE, r'.*test_add_columns_01'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_add_columns_01.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-        (HOST, '.+'),
-        (USER, '.+'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_add_columns_01.py::test_01'),
+            (MODULE, r'.*test_add_columns_01'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_add_columns_01.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+            (HOST, '.+'),
+            (USER, '.+'),
+        ],
+    )
 
 
 def test_custom_delimiter(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             pass
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-delimiter', '|')
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-delimiter', '|')
 
     result.assert_outcomes(passed=1)
 
@@ -146,8 +155,7 @@ def test_custom_quote_char(testdir):
             pass
     ''')
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-quote-char', "'")
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-quote-char', "'")
 
     result.assert_outcomes(passed=1)
 
@@ -157,19 +165,22 @@ def test_custom_quote_char(testdir):
 
 
 def test_named_test(testdir):
-    testdir.makepyfile(mytest='''
+    testdir.makepyfile(
+        mytest="""
         def test_01():
             pass
-    ''')
+    """
+    )
 
-    result = testdir.runpytest('mytest.py::test_01',
-                               '--csv', 'tests.csv',
-                               '--csv-columns', 'module,name,status')
+    result = testdir.runpytest('mytest.py::test_01', '--csv', 'tests.csv', '--csv-columns', 'module,name,status')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (MODULE, r'.*mytest'),
-        (NAME, 'test_01'),
-        (STATUS, PASSED),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (MODULE, r'.*mytest'),
+            (NAME, 'test_01'),
+            (STATUS, PASSED),
+        ],
+    )

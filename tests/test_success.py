@@ -21,37 +21,43 @@ from ._utils import assert_csv_equal
 
 
 def test_passed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             assert True
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'True'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'True'),
+        ],
+    )
 
 
 def test_failed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             assert False
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(failed=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'False'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'False'),
+        ],
+    )
 
 
 def test_error(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.fixture
@@ -60,66 +66,78 @@ def test_error(testdir):
 
         def test_01(some_fixture):
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(errors=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'False'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'False'),
+        ],
+    )
 
 
 def test_skipped(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.skip
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(skipped=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'True'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'True'),
+        ],
+    )
 
 
 def test_xfail(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.xfail
         def test_01():
             raise Exception()
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(xfailed=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'True'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'True'),
+        ],
+    )
 
 
 def test_xpassed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.xfail
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'success')
 
     result.assert_outcomes(xpassed=1)
 
-    assert_csv_equal('tests.csv', [
-        (SUCCESS, 'True'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (SUCCESS, 'True'),
+        ],
+    )

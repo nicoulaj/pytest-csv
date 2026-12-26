@@ -31,7 +31,7 @@ def pytest_addoption(parser):
         action='store',
         metavar='path',
         default=None,
-        help='create CSV report file at given path'
+        help='create CSV report file at given path',
     )
     group.addoption(
         '--csv-columns',
@@ -40,7 +40,7 @@ def pytest_addoption(parser):
         type=str,
         nargs='+',
         default=[ID, MODULE, NAME, FILE, DOC, MARKERS, STATUS, MESSAGE, DURATION],
-        help='define columns in output CSV'
+        help='define columns in output CSV',
     )
     group.addoption(
         '--csv-add-columns',
@@ -49,7 +49,7 @@ def pytest_addoption(parser):
         type=str,
         nargs='+',
         default=[],
-        help='add columns to the default set of columns in output CSV'
+        help='add columns to the default set of columns in output CSV',
     )
     group.addoption(
         '--csv-delimiter',
@@ -57,7 +57,7 @@ def pytest_addoption(parser):
         action='store',
         metavar='delimiter character',
         default=',',
-        help='delimiter character to use in CSV files'
+        help='delimiter character to use in CSV files',
     )
     group.addoption(
         '--csv-quote-char',
@@ -65,7 +65,7 @@ def pytest_addoption(parser):
         action='store',
         metavar='quoting character',
         default='"',
-        help='quoting character to use in CSV files'
+        help='quoting character to use in CSV files',
     )
 
 
@@ -80,14 +80,18 @@ def pytest_configure(config):
         config.hook.pytest_csv_register_columns(columns=columns_registry)
 
         # TODO improve error handling, if user puts a wrong column name it will raise a KeyError
-        columns = OrderedDict((column_id, columns_registry[column_id.strip()])
-                              for column_ids in config.option.csv_columns + config.option.csv_add_columns
-                              for column_id in column_ids.split(','))
+        columns = OrderedDict(
+            (column_id, columns_registry[column_id.strip()])
+            for column_ids in config.option.csv_columns + config.option.csv_add_columns
+            for column_id in column_ids.split(',')
+        )
 
-        config._csv_reporter = CSVReporter(csv_path=csv_path,
-                                           columns=columns,
-                                           delimiter=config.option.csv_delimiter,
-                                           quote_char=config.option.csv_quote_char)
+        config._csv_reporter = CSVReporter(
+            csv_path=csv_path,
+            columns=columns,
+            delimiter=config.option.csv_delimiter,
+            quote_char=config.option.csv_quote_char,
+        )
         config.pluginmanager.register(config._csv_reporter)
 
 

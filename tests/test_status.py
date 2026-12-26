@@ -21,53 +21,59 @@ from ._utils import assert_csv_equal
 
 
 def test_passed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             assert True
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_passed.py::test_01'),
-        (MODULE, r'.*test_passed'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_passed.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_passed.py::test_01'),
+            (MODULE, r'.*test_passed'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_passed.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_failed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         def test_01():
             assert False
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(failed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_failed.py::test_01'),
-        (MODULE, r'.*test_failed'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_failed.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, FAILED),
-        (MESSAGE, '.+'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_failed.py::test_01'),
+            (MODULE, r'.*test_failed'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_failed.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, FAILED),
+            (MESSAGE, '.+'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_error(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.fixture
@@ -76,53 +82,59 @@ def test_error(testdir):
 
         def test_01(some_fixture):
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(errors=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_error.py::test_01'),
-        (MODULE, r'.*test_error'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_error.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, ERROR),
-        (MESSAGE, r'.*this fixture is broken.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_error.py::test_01'),
+            (MODULE, r'.*test_error'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_error.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, ERROR),
+            (MESSAGE, r'.*this fixture is broken.*'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_skipped(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.skip
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(skipped=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_skipped.py::test_01'),
-        (MODULE, r'.*test_skipped'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_skipped.py'),
-        (DOC, ''),
-        (MARKERS, 'skip'),
-        (STATUS, SKIPPED),
-        (MESSAGE, '.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_skipped.py::test_01'),
+            (MODULE, r'.*test_skipped'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_skipped.py'),
+            (DOC, ''),
+            (MARKERS, 'skip'),
+            (STATUS, SKIPPED),
+            (MESSAGE, '.*'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_skipped_whole_module(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         pytestmark = pytest.mark.skip
@@ -132,7 +144,7 @@ def test_skipped_whole_module(testdir):
 
         def test_02():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
@@ -161,57 +173,63 @@ def test_skipped_whole_module(testdir):
             (STATUS, SKIPPED),
             (MESSAGE, '.*'),
             (DURATION, r'.*'),
-        ]
+        ],
     )
 
 
 def test_xfail(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.xfail
         def test_01():
             raise Exception()
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(xfailed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_xfail.py::test_01'),
-        (MODULE, r'.*test_xfail'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_xfail.py'),
-        (DOC, ''),
-        (MARKERS, 'xfail'),
-        (STATUS, XFAILED),
-        (MESSAGE, '.*'),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_xfail.py::test_01'),
+            (MODULE, r'.*test_xfail'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_xfail.py'),
+            (DOC, ''),
+            (MARKERS, 'xfail'),
+            (STATUS, XFAILED),
+            (MESSAGE, '.*'),
+            (DURATION, r'.*'),
+        ],
+    )
 
 
 def test_xpassed(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import pytest
 
         @pytest.mark.xfail
         def test_01():
             pass
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv')
 
     result.assert_outcomes(xpassed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_xpassed.py::test_01'),
-        (MODULE, r'.*test_xpassed'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_xpassed.py'),
-        (DOC, ''),
-        (MARKERS, 'xfail'),
-        (STATUS, XPASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_xpassed.py::test_01'),
+            (MODULE, r'.*test_xpassed'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_xpassed.py'),
+            (DOC, ''),
+            (MARKERS, 'xfail'),
+            (STATUS, XPASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )

@@ -44,30 +44,36 @@ def assert_csv_equal(actual_csv_path, *expected_csv_rows):
         raise AssertionError('Expected %i rows in CSV file, got %i' % (len(expected), len(actual)))
 
     for i, (expected_row, actual_row) in enumerate(zip(expected, actual)):
-
         expected_row_keys, actual_row_keys = set(six.iterkeys(expected_row)), set(six.iterkeys(actual_row))
         if expected_row_keys != actual_row_keys:
-            raise AssertionError('CSV has a different set of columns from expected (columns %s)' %
-                                 ','.join(expected_row_keys.symmetric_difference(actual_row_keys)))
+            raise AssertionError(
+                'CSV has a different set of columns from expected (columns %s)'
+                % ','.join(expected_row_keys.symmetric_difference(actual_row_keys))
+            )
 
-        for (expected_name, expected_value), (actual_name, actual_value) in zip(six.iteritems(expected_row),
-                                                                                six.iteritems(actual_row)):
-
+        for (expected_name, expected_value), (actual_name, actual_value) in zip(
+            six.iteritems(expected_row), six.iteritems(actual_row)
+        ):
             if expected_name != actual_name:
-                raise AssertionError('CSV file has different column order from expected '
-                                     '(at row %i, expected column "%s", got column "%s").'
-                                     '\n\nExpected:\n%s'
-                                     '\n\nActual:\n%s' % (i,
-                                                          expected_name,
-                                                          actual_name,
-                                                          tabulate(expected, **__TAB_ARGS__),
-                                                          tabulate(actual, **__TAB_ARGS__)))
+                raise AssertionError(
+                    'CSV file has different column order from expected '
+                    '(at row %i, expected column "%s", got column "%s").'
+                    '\n\nExpected:\n%s'
+                    '\n\nActual:\n%s'
+                    % (
+                        i,
+                        expected_name,
+                        actual_name,
+                        tabulate(expected, **__TAB_ARGS__),
+                        tabulate(actual, **__TAB_ARGS__),
+                    )
+                )
 
             if not re.match(r'^%s$' % expected_value, actual_value, re.DOTALL):
-                raise AssertionError('CSV file is different from expected '
-                                     '(at row %i, column "%s").'
-                                     '\n\nExpected:\n%s'
-                                     '\n\nActual:\n%s' % (i,
-                                                          actual_name,
-                                                          tabulate(expected, **__TAB_ARGS__),
-                                                          tabulate(actual, **__TAB_ARGS__)))
+                raise AssertionError(
+                    'CSV file is different from expected '
+                    '(at row %i, column "%s").'
+                    '\n\nExpected:\n%s'
+                    '\n\nActual:\n%s'
+                    % (i, actual_name, tabulate(expected, **__TAB_ARGS__), tabulate(actual, **__TAB_ARGS__))
+                )

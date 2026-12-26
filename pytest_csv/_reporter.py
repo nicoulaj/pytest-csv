@@ -24,11 +24,7 @@ import six
 
 
 class CSVReporter(object):
-    def __init__(self,
-                 csv_path,
-                 columns,
-                 delimiter,
-                 quote_char):
+    def __init__(self, csv_path, columns, delimiter, quote_char):
         self._csv_path = csv_path
         self._columns = columns
         self._delimiter = delimiter
@@ -43,8 +39,10 @@ class CSVReporter(object):
         if report.when != 'call' and report.passed:
             return
 
-        report._csv_rows = {column_id: dict(column(item, report)) if callable(column) else {column_id: str(column)}
-                            for column_id, column in six.iteritems(self._columns)}
+        report._csv_rows = {
+            column_id: dict(column(item, report)) if callable(column) else {column_id: str(column)}
+            for column_id, column in six.iteritems(self._columns)
+        }
 
     def pytest_runtest_logreport(self, report):
         rows = getattr(report, '_csv_rows', None)
@@ -56,7 +54,9 @@ class CSVReporter(object):
             for column_id, column in six.iteritems(self._columns):
                 if callable(column):
                     try:
-                        column_val = dict(column(None, report))  # The item isn't available - the master doesn't run collection
+                        column_val = dict(
+                            column(None, report)
+                        )  # The item isn't available - the master doesn't run collection
                     except Exception:
                         column_val = {}
                 else:
@@ -72,22 +72,24 @@ class CSVReporter(object):
         if directory and not os.path.exists(directory):
             os.makedirs(directory)
 
-        headers = {column_id: list(sorted(set(header
-                                              for row in self._rows
-                                              for header in six.iterkeys(row[column_id]))))
-                   for column_id in six.iterkeys(self._columns)}
+        headers = {
+            column_id: list(sorted(set(header for row in self._rows for header in six.iterkeys(row[column_id]))))
+            for column_id in six.iterkeys(self._columns)
+        }
 
-        with open(self._csv_path, 'w', newline='', encoding="utf-8") as out:
+        with open(self._csv_path, 'w', newline='', encoding='utf-8') as out:
             writer = csv.writer(out, delimiter=self._delimiter, quotechar=self._quote_char, quoting=csv.QUOTE_MINIMAL)
 
-            writer.writerow([header
-                             for column_id in six.iterkeys(self._columns)
-                             for header in headers[column_id]])
+            writer.writerow([header for column_id in six.iterkeys(self._columns) for header in headers[column_id]])
 
             for row in self._rows:
-                writer.writerow([row[column_id].get(header, '')
-                                 for column_id in six.iterkeys(self._columns)
-                                 for header in headers[column_id]])
+                writer.writerow(
+                    [
+                        row[column_id].get(header, '')
+                        for column_id in six.iterkeys(self._columns)
+                        for header in headers[column_id]
+                    ]
+                )
 
         session.config.hook.pytest_csv_written(csv_path=self._csv_path)
 

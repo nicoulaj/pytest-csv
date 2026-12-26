@@ -21,26 +21,30 @@ from ._utils import assert_csv_equal
 
 
 def test_in_class(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         class TestClass(object):
             def test_01(self):
                 assert True
-    ''')
+    """)
 
-    result = testdir.runpytest('--csv', 'tests.csv',
-                               '--csv-columns', 'id,module,class,name,file,doc,markers,status,message,duration')
+    result = testdir.runpytest(
+        '--csv', 'tests.csv', '--csv-columns', 'id,module,class,name,file,doc,markers,status,message,duration'
+    )
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_in_class.py::TestClass.*::test_01'),
-        (MODULE, r'.*test_in_class'),
-        (CLASS, 'TestClass'),
-        (NAME, 'test_01'),
-        (FILE, r'.*test_in_class.py'),
-        (DOC, ''),
-        (MARKERS, ''),
-        (STATUS, PASSED),
-        (MESSAGE, ''),
-        (DURATION, r'.*'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_in_class.py::TestClass.*::test_01'),
+            (MODULE, r'.*test_in_class'),
+            (CLASS, 'TestClass'),
+            (NAME, 'test_01'),
+            (FILE, r'.*test_in_class.py'),
+            (DOC, ''),
+            (MARKERS, ''),
+            (STATUS, PASSED),
+            (MESSAGE, ''),
+            (DURATION, r'.*'),
+        ],
+    )

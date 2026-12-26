@@ -21,36 +21,42 @@ from ._utils import assert_csv_equal
 
 
 def test_duration(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import time
 
         def test_01():
             time.sleep(0.1)
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,duration')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_duration.py::test_01'),
-        (DURATION, r'\d+.\d+'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_duration.py::test_01'),
+            (DURATION, r'\d+.\d+'),
+        ],
+    )
 
 
 def test_duration_formatted(testdir):
-    testdir.makepyfile('''
+    testdir.makepyfile("""
         import time
 
         def test_01():
             time.sleep(0.1)
-    ''')
+    """)
 
     result = testdir.runpytest('--csv', 'tests.csv', '--csv-columns', 'id,duration_formatted')
 
     result.assert_outcomes(passed=1)
 
-    assert_csv_equal('tests.csv', [
-        (ID, '.*test_duration_formatted.py::test_01'),
-        (DURATION_FORMATTED, r'\d+:\d+:\d+\.\d+'),
-    ])
+    assert_csv_equal(
+        'tests.csv',
+        [
+            (ID, '.*test_duration_formatted.py::test_01'),
+            (DURATION_FORMATTED, r'\d+:\d+:\d+\.\d+'),
+        ],
+    )

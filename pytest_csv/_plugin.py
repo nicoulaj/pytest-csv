@@ -16,6 +16,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import pytest
+
 from . import _hooks
 from ._reporter import CSVReporter
 from .column import *
@@ -77,12 +79,17 @@ def pytest_configure(config):
         columns_registry = dict(BUILTIN_COLUMNS_REGISTRY)
         config.hook.pytest_csv_register_columns(columns=columns_registry)
 
-        # TODO improve error handling, if user puts a wrong column name it will raise a KeyError
-        columns = {
-            column_id: columns_registry[column_id.strip()]
-            for column_ids in config.option.csv_columns + config.option.csv_add_columns
-            for column_id in column_ids.split(',')
-        }
+        columns = {}
+        for column_ids in config.option.csv_columns + config.option.csv_add_columns:
+            for column_id in map(str.strip, column_ids.split(',')):
+                if column_id not in columns_registry:
+                    raise pytest.UsageError(
+                        f'unknown CSV column "{column_id}"\n'
+                        f'  available columns: {", ".join(sorted(columns_registry))}\n'
+                        '  test files must be before --csv-columns and --csv-add-columns, '
+                        'or separated from them with another option'
+                    )
+                columns[column_id] = columns_registry[column_id]
 
         config._csv_reporter = CSVReporter(
             csv_path=csv_path,

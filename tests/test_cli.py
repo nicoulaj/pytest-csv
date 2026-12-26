@@ -16,6 +16,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+import pytest
+
 from pytest_csv.column import *
 
 from ._utils import assert_csv_equal
@@ -185,3 +187,21 @@ def test_named_test(testdir):
             (STATUS, PASSED),
         ],
     )
+
+
+@pytest.mark.parametrize('option', ['--csv-columns', '--csv-add-columns'])
+@pytest.mark.parametrize('value', ['id,does-not-exist', 'does-not-exist'])
+def test_unknown_column(pytester, option, value):
+    result = pytester.runpytest('--csv', 'tests.csv', option, value)
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(['ERROR: unknown CSV column "does-not-exist"', '*available columns: *duration, *'])
+
+
+def test_unknown_column_test_file(pytester):
+    test_file = pytester.makepyfile('def test_01(): pass')
+
+    result = pytester.runpytest('--csv', 'tests.csv', '--csv-columns', 'id', test_file.name)
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines([f'ERROR: unknown CSV column "{test_file.name}"', '*test files must be before*'])

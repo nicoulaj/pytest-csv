@@ -12,7 +12,7 @@ license-files = ["COPYING"]
 authors = [{ name = "Julien Nicoulaud", email = "julien.nicoulaud@gmail.com" }]
 keywords = ["pytest", "csv", "tsv", "report"]
 requires-python = ">=3.11"
-dependencies = ["pytest>=8", "six>=1.0.0"]
+dependencies = ["pytest>=8"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Framework :: Pytest",

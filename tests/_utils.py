@@ -18,62 +18,40 @@
 
 import csv
 import re
-from collections import OrderedDict
 
-import six
 from tabulate import tabulate
 
 __TAB_ARGS__ = dict(tablefmt='grid', headers='keys', showindex='always')
 
 
 def assert_no_blank_line(file):
-    with open(file, 'r') as infile:
+    with open(file) as infile:
         for line in infile:
             if not line.strip():
-                raise AssertionError('%s contains blank lines' % file)
+                raise AssertionError(f'{file} contains blank lines')
 
 
 def assert_csv_equal(actual_csv_path, *expected_csv_rows):
-    with open(actual_csv_path, 'r') as csvfile:
-        reader = csv.DictReader(csvfile)
-        actual = [OrderedDict(sorted(row.items(), key=lambda item: reader.fieldnames.index(item[0]))) for row in reader]
+    with open(actual_csv_path, encoding='utf-8') as csvfile:
+        actual = [list(row.items()) for row in csv.DictReader(csvfile)]
 
-    expected = [OrderedDict(row) for row in expected_csv_rows]
+    expected = [list(dict(row).items()) for row in expected_csv_rows]
+
+    def fail(message):
+        raise AssertionError(
+            f'{message}'
+            f'\n\nExpected:\n{tabulate(map(dict, expected), **__TAB_ARGS__)}'
+            f'\n\nActual:\n{tabulate(map(dict, actual), **__TAB_ARGS__)}'
+        )
 
     if len(expected) != len(actual):
-        raise AssertionError('Expected %i rows in CSV file, got %i' % (len(expected), len(actual)))
+        fail(f'Expected {len(expected)} rows in CSV file, got {len(actual)}')
 
-    for i, (expected_row, actual_row) in enumerate(zip(expected, actual)):
-        expected_row_keys, actual_row_keys = set(six.iterkeys(expected_row)), set(six.iterkeys(actual_row))
-        if expected_row_keys != actual_row_keys:
-            raise AssertionError(
-                'CSV has a different set of columns from expected (columns %s)'
-                % ','.join(expected_row_keys.symmetric_difference(actual_row_keys))
-            )
+    for i, (expected_row, actual_row) in enumerate(zip(expected, actual, strict=True)):
+        expected_names, actual_names = [name for name, _ in expected_row], [name for name, _ in actual_row]
+        if expected_names != actual_names:
+            fail(f'Expected columns {expected_names}, got {actual_names}')
 
-        for (expected_name, expected_value), (actual_name, actual_value) in zip(
-            six.iteritems(expected_row), six.iteritems(actual_row)
-        ):
-            if expected_name != actual_name:
-                raise AssertionError(
-                    'CSV file has different column order from expected '
-                    '(at row %i, expected column "%s", got column "%s").'
-                    '\n\nExpected:\n%s'
-                    '\n\nActual:\n%s'
-                    % (
-                        i,
-                        expected_name,
-                        actual_name,
-                        tabulate(expected, **__TAB_ARGS__),
-                        tabulate(actual, **__TAB_ARGS__),
-                    )
-                )
-
-            if not re.match(r'^%s$' % expected_value, actual_value, re.DOTALL):
-                raise AssertionError(
-                    'CSV file is different from expected '
-                    '(at row %i, column "%s").'
-                    '\n\nExpected:\n%s'
-                    '\n\nActual:\n%s'
-                    % (i, actual_name, tabulate(expected, **__TAB_ARGS__), tabulate(actual, **__TAB_ARGS__))
-                )
+        for (name, expected_value), (_, actual_value) in zip(expected_row, actual_row, strict=True):
+            if not re.fullmatch(expected_value, actual_value, re.DOTALL):
+                fail(f'CSV file is different from expected (at row {i}, column "{name}")')

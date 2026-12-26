@@ -19,6 +19,7 @@
 import pytest
 
 from pytest_csv.column import *
+
 from ._utils import assert_csv_equal
 
 # Sorted because all the pytest-xdist workers must collect the tests in the same order.

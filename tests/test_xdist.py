@@ -17,9 +17,9 @@
 # ----------------------------------------------------------------------
 
 import pytest
-from _pytest import junitxml
 
 from pytest_csv.column import *
+
 from ._utils import assert_csv_equal
 
 
@@ -140,7 +140,6 @@ def test_with_xdist_parametrized(testdir):
     )
 
 
-@pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
 def test_with_xdist_properties(testdir):
     testdir.makepyfile("""
         def test_01(record_property):
@@ -157,7 +156,6 @@ def test_with_xdist_properties(testdir):
     )
 
 
-@pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
 @pytest.mark.xfail(reason='not a pytest-csv issue, what you put in record_property must be serializable')
 def test_with_xdist_properties_non_serializable(testdir):
     testdir.makepyfile("""

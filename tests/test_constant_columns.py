@@ -22,6 +22,7 @@ import sys
 import pytest
 
 from pytest_csv.column import *
+
 from ._utils import assert_csv_equal
 
 

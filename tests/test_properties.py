@@ -16,13 +16,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
-import pytest
-from _pytest import junitxml
 
 from pytest_csv.column import *
-from ._utils import assert_csv_equal
 
-pytestmark = pytest.mark.skipif(not hasattr(junitxml, 'record_property'), reason='record_property not available')
+from ._utils import assert_csv_equal
 
 
 def test_record_property(testdir):

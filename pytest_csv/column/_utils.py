@@ -17,11 +17,9 @@
 # ----------------------------------------------------------------------
 
 import getpass
+import os
 import re
 from itertools import chain
-
-import os
-import six
 
 __NODE_ID__ = re.compile(
     r'(?P<module>.+)\.py(?:::(?P<class>[^:]+)(?:::.+)?)?::(?P<function>[^\[]+)(?:\[(?P<params>.*)\])?'
@@ -37,14 +35,14 @@ def parse_node_id(node_id):
             match.group('function'),
             match.group('params') or '',
         )
-    raise Exception('Failed parsing pytest node id: "%s"' % node_id)
+    raise Exception(f'Failed parsing pytest node id: "{node_id}"')
 
 
 def get_user():
     try:
         return getpass.getuser()
-    except:
-        # workaround for https://bugs.python.org/issue32731
+    except Exception:
+        # The user can be unknown, for example in containers.
         return os.path.basename(os.path.expanduser('~'))
 
 
@@ -60,22 +58,14 @@ def get_test_args(item):
 
 
 def get_test_markers(item):
-    if hasattr(item, 'iter_markers'):
-        return list(item.iter_markers())
-
-    # pytest <3.8 backward compatibility
-    from _pytest.mark import MarkInfo
-
-    return [v for v in six.itervalues(item.keywords) if isinstance(v, MarkInfo)]
+    return list(item.iter_markers())
 
 
 def format_mark_info(mark, with_args=True):
     if not with_args or (not mark.args and not mark.kwargs):
         return mark.name
-    return '%s(%s)' % (mark.name, format_mark_info_args(mark))
+    return f'{mark.name}({format_mark_info_args(mark)})'
 
 
 def format_mark_info_args(mark):
-    return ','.join(
-        chain((str(arg) for arg in mark.args), ('%s=%s' % (k, v) for k, v in sorted(six.iteritems(mark.kwargs))))
-    )
+    return ','.join(chain((str(arg) for arg in mark.args), (f'{k}={v}' for k, v in sorted(mark.kwargs.items()))))

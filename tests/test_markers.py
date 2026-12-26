@@ -17,6 +17,7 @@
 # ----------------------------------------------------------------------
 
 from pytest_csv.column import *
+
 from ._utils import assert_csv_equal
 
 
@@ -69,7 +70,7 @@ def test_with_custom_markers_with_args(testdir):
         'tests.csv',
         [
             (ID, '.*test_with_custom_markers_with_args.py::test_01'),
-            (MARKERS, 'my_marker_01\(foobar\),my_marker_02\(a=45,b=test\),my_marker_03\(21,foo,a=32,b=test\)'),
+            (MARKERS, r'my_marker_01\(foobar\),my_marker_02\(a=45,b=test\),my_marker_03\(21,foo,a=32,b=test\)'),
         ],
     )
 

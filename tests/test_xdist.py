@@ -337,3 +337,16 @@ def test_with_xdist_order(pytester):
     result = pytester.runpytest('--csv', 'tests.csv', '--csv-columns', 'name', '-n', '3')
     result.assert_outcomes(passed=6)
     assert_csv_equal('tests.csv', *([(NAME, rf'test_01\[{i}\]')] for i in range(6)))
+
+
+def test_with_xdist_worker(pytester):
+    pytester.makepyfile('def test_01(): pass')
+    pytester.runpytest('--csv', 'tests.csv', '--csv-columns', 'worker', '-n', '1')
+    assert_csv_equal('tests.csv', [(WORKER, 'gw0')])
+
+
+def test_without_xdist_worker(pytester, monkeypatch):
+    monkeypatch.delenv('PYTEST_XDIST_WORKER', raising=False)
+    pytester.makepyfile('def test_01(): pass')
+    pytester.runpytest('--csv', 'tests.csv', '--csv-columns', 'name,worker')
+    assert_csv_equal('tests.csv', [(NAME, 'test_01'), (WORKER, '')])

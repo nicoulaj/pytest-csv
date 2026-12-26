@@ -51,4 +51,5 @@ BUILTIN_COLUMNS_REGISTRY = {
     PYTHON_IMPLEMENTATION: platform.python_implementation(),
     PYTHON_VERSION: platform.python_version(),
     WORKING_DIRECTORY: column_working_directory,
+    WORKER: column_worker,
 }

@@ -160,3 +160,7 @@ def column_properties_as_columns(item, report):
 
 def column_working_directory(item, report):
     yield WORKING_DIRECTORY, os.getcwd()
+
+
+def column_worker(item, report):
+    yield WORKER, os.environ.get('PYTEST_XDIST_WORKER', '')

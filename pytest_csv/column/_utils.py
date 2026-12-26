@@ -35,7 +35,9 @@ def parse_node_id(node_id):
             match.group('function'),
             match.group('params') or '',
         )
-    raise Exception(f'Failed parsing pytest node id: "{node_id}"')
+    # Not a Python test, for example a doctest in a text file.
+    file, _, name = node_id.partition('::')
+    return os.path.splitext(file)[0].replace('/', '.'), '', name, ''
 
 
 def get_user():
@@ -47,10 +49,9 @@ def get_user():
 
 
 def get_test_doc(item):
-    try:
-        return item.obj.__doc__ or ''
-    except AttributeError:
-        return ''
+    obj = getattr(item, 'obj', None)
+    # Doctests in text files have no object.
+    return '' if obj is None else obj.__doc__ or ''
 
 
 def get_test_args(item):

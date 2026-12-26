@@ -48,6 +48,7 @@ dev = [
     "coverage[toml]>=7",
     "pytest-timeout>=2.2",
     "pytest-xdist>=3.6",
+    "ruff",
     "tabulate>=0.9",
 ]
 
@@ -59,6 +60,20 @@ exclude = ["/.*"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["pytest_csv"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+# Column names are imported with "from pytest_csv.column import *".
+ignore = ["F403", "F405"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -31,6 +31,8 @@ Install using pip:
 
   pip install pytest-csv
 
+It requires Python 3.11 and pytest 8 or later.
+
 Usage
 -----
 
@@ -38,19 +40,27 @@ Usage
 
   ::
 
-    py.test --csv tests.csv
+    pytest --csv tests.csv
 
 * To customize the CSV delimiter/quoting characters:
 
   ::
 
-    py.test --csv tests.csv --csv-delimiter ';' --csv-quote-char '"'
+    pytest --csv tests.csv --csv-delimiter ';' --csv-quote-char '"'
 
 * To customize the columns:
 
   ::
 
-    py.test --csv tests.csv --csv-columns host,function,status,duration,parameters_as_columns
+    pytest --csv tests.csv --csv-columns host,function,status,duration,parameters_as_columns
+
+  Put test files before this option: ``pytest test_foo.py --csv tests.csv --csv-columns id,status``.
+
+* To add columns to the default ones:
+
+  ::
+
+    pytest --csv tests.csv --csv-add-columns host,worker
 
 * This is the reference of all available columns:
 
@@ -137,9 +147,10 @@ Usage
     def pytest_csv_register_columns(columns):
         columns['my_simple_column'] = lambda item, report: {'my column': report.nodeid}
 
-Issues
-------
+Contributing
+------------
 
+Contributions are welcome, please see `CONTRIBUTING <https://github.com/nicoulaj/pytest-csv/blob/master/CONTRIBUTING.md>`_.
 Please report issues `here <https://github.com/nicoulaj/pytest-csv/issues>`_.
 
 License

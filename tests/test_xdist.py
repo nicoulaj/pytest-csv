@@ -103,7 +103,6 @@ def test_with_xdist_several_tests(testdir):
     )
 
 
-@pytest.mark.skip(reason='TODO: add support for order independent assert')
 def test_with_xdist_parametrized(testdir):
     testdir.makepyfile("""
         import pytest
@@ -324,3 +323,17 @@ def test_with_xdist_worker_crash_produces_row(testdir):
             (DURATION, r'.*'),
         ],
     )
+
+
+def test_with_xdist_order(pytester):
+    pytester.makepyfile("""
+        import time
+        import pytest
+
+        @pytest.mark.parametrize('i', range(6))
+        def test_01(i):
+            time.sleep(0.5 if i % 2 == 0 else 0)
+    """)
+    result = pytester.runpytest('--csv', 'tests.csv', '--csv-columns', 'name', '-n', '3')
+    result.assert_outcomes(passed=6)
+    assert_csv_equal('tests.csv', *([(NAME, rf'test_01\[{i}\]')] for i in range(6)))

@@ -17,6 +17,7 @@
 # ----------------------------------------------------------------------
 
 import csv
+import math
 import os
 
 import pytest
@@ -32,6 +33,7 @@ class CSVReporter:
         self._quote_char = quote_char
         self._rows = []
         self._written = False
+        self._indexes = {}
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_makereport(self, item, call):
@@ -41,6 +43,9 @@ class CSVReporter:
         if report.when != 'call' and report.passed:
             return
 
+        if not self._indexes:
+            self._indexes = {item: index for index, item in enumerate(item.session.items)}
+        report._csv_index = self._indexes.get(item, math.inf)
         report._csv_outcome = report.outcome
         report._csv_rows = {
             column_id: dict(column(item, report)) if callable(column) else {column_id: str(column)}
@@ -57,7 +62,7 @@ class CSVReporter:
                     # These builtin columns do not use the item, which is not available with pytest-xdist.
                     if self._columns.get(column_id) is BUILTIN_COLUMNS_REGISTRY[column_id]:
                         rows[column_id] = dict(self._columns[column_id](None, report))
-            self._rows.append(rows)
+            self._rows.append((report._csv_index, rows))
         elif report.when == '???':
             # A worker crashed, and xdist called logreport with a fake report the master generated
             rows = {}
@@ -72,7 +77,7 @@ class CSVReporter:
                 else:
                     column_val = {column_id: str(column)}
                 rows[column_id] = column_val
-            self._rows.append(rows)
+            self._rows.append((math.inf, rows))
 
     def pytest_sessionfinish(self, session):
         if not self._rows or hasattr(session.config, 'workerinput'):
@@ -82,8 +87,11 @@ class CSVReporter:
         if directory and not os.path.exists(directory):
             os.makedirs(directory)
 
+        # With pytest-xdist, tests are reported in the order they finish.
+        rows = [row for _, row in sorted(self._rows, key=lambda row: row[0])]
+
         headers = {
-            column_id: list(sorted(set(header for row in self._rows for header in row[column_id])))
+            column_id: list(sorted(set(header for row in rows for header in row[column_id])))
             for column_id in self._columns
         }
 
@@ -92,7 +100,7 @@ class CSVReporter:
 
             writer.writerow([header for column_id in self._columns for header in headers[column_id]])
 
-            for row in self._rows:
+            for row in rows:
                 writer.writerow(
                     [row[column_id].get(header, '') for column_id in self._columns for header in headers[column_id]]
                 )

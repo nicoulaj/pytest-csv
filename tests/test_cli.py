@@ -205,3 +205,14 @@ def test_unknown_column_test_file(pytester):
 
     assert result.ret == pytest.ExitCode.USAGE_ERROR
     result.stderr.fnmatch_lines([f'ERROR: unknown CSV column "{test_file.name}"', '*test files must be before*'])
+
+
+def test_report_path_is_printed(pytester):
+    pytester.makepyfile('def test_01(): pass')
+    pytester.runpytest('--csv', 'tests.csv').stdout.fnmatch_lines(['*CSV report: tests.csv*'])
+
+
+def test_report_path_is_not_printed_without_tests(pytester):
+    result = pytester.runpytest('--csv', 'tests.csv')
+    assert not (pytester.path / 'tests.csv').exists()
+    result.stdout.no_fnmatch_line('*CSV report*')

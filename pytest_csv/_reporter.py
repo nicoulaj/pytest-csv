@@ -29,6 +29,7 @@ class CSVReporter:
         self._delimiter = delimiter
         self._quote_char = quote_char
         self._rows = []
+        self._written = False
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_makereport(self, item, call):
@@ -86,7 +87,9 @@ class CSVReporter:
                     [row[column_id].get(header, '') for column_id in self._columns for header in headers[column_id]]
                 )
 
+        self._written = True
         session.config.hook.pytest_csv_written(csv_path=self._csv_path)
 
     def pytest_terminal_summary(self, terminalreporter):
-        terminalreporter.write_sep('-', f'CSV report: {self._csv_path}')
+        if self._written:
+            terminalreporter.write_sep('-', f'CSV report: {self._csv_path}')

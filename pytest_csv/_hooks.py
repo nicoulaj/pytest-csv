@@ -46,7 +46,10 @@ def pytest_csv_register_columns(columns):
     where the original report was lost. For example, when an xdist test runner
     crashes while running the test. In such cases, the column function will be
     called with item=None and an artificially-generated test failure report;
-    if they throw an exception, the their column will be empty.
+    if they throw an exception, then their column will be empty.
+
+    Likewise, with --collect-only, the column function will be called with
+    report=None.
 
     :param columns: dictionary of (column id, CSVColumn object)
     """

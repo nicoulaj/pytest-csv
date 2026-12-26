@@ -22,7 +22,10 @@ import os
 
 import pytest
 
-from .column import BUILTIN_COLUMNS_REGISTRY, MESSAGE, STATUS, SUCCESS
+from .column import *
+
+# Columns that are omitted when tests are only collected.
+RESULT_COLUMNS = {STATUS, SUCCESS, MESSAGE, DURATION, DURATION_FORMATTED, PROPERTIES, PROPERTIES_AS_COLUMNS, WORKER}
 
 
 class CSVReporter:
@@ -64,20 +67,27 @@ class CSVReporter:
                         rows[column_id] = dict(self._columns[column_id](None, report))
             self._rows.append((report._csv_index, rows))
         elif report.when == '???':
-            # A worker crashed, and xdist called logreport with a fake report the master generated
-            rows = {}
-            for column_id, column in self._columns.items():
-                if callable(column):
-                    try:
-                        column_val = dict(
-                            column(None, report)
-                        )  # The item isn't available - the master doesn't run collection
-                    except Exception:
-                        column_val = {}
-                else:
-                    column_val = {column_id: str(column)}
-                rows[column_id] = column_val
-            self._rows.append((math.inf, rows))
+            # A worker crashed, and xdist called logreport with a fake report. The item is not available.
+            self._rows.append((math.inf, self._make_partial_row(None, report)))
+
+    def pytest_collection_finish(self, session):
+        if session.config.option.collectonly:
+            self._rows = [(index, self._make_partial_row(item, None)) for index, item in enumerate(session.items)]
+
+    def _make_partial_row(self, item, report):
+        row = {}
+        for column_id, column in self._columns.items():
+            if not callable(column):
+                row[column_id] = {column_id: str(column)}
+            elif report is None and column_id in RESULT_COLUMNS:
+                row[column_id] = {}
+            else:
+                try:
+                    row[column_id] = dict(column(item, report))
+                except Exception:
+                    # Custom columns may not support a missing item or report.
+                    row[column_id] = {}
+        return row
 
     def pytest_sessionfinish(self, session):
         if not self._rows or hasattr(session.config, 'workerinput'):

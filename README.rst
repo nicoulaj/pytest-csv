@@ -116,6 +116,12 @@ Usage
   | ``worker``                 | pytest-xdist worker (``gw0``, ``gw1``...), if any                        |
   +----------------------------+--------------------------------------------------------------------------+
 
+* To write the list of tests without running them (columns that depend on the result are omitted):
+
+  ::
+
+    pytest --collect-only --csv tests.csv
+
 * To add some data directly from a test function, enable `properties_as_columns` and use:
 
   ::

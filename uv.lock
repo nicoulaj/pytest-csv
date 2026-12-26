@@ -219,7 +219,7 @@ requires-dist = [{ name = "pytest", specifier = ">=8" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "coverage", extras = ["toml"], specifier = ">=7" },
+    { name = "coverage", specifier = ">=7.10" },
     { name = "pytest-timeout", specifier = ">=2.2" },
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "ruff" },

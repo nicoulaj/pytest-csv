@@ -45,7 +45,7 @@ Changelog = "https://github.com/nicoulaj/pytest-csv/releases"
 
 [dependency-groups]
 dev = [
-    "coverage[toml]>=7",
+    "coverage>=7.10",
     "pytest-timeout>=2.2",
     "pytest-xdist>=3.6",
     "ruff",
@@ -79,3 +79,13 @@ ignore = ["F403", "F405"]
 testpaths = ["tests"]
 timeout = 60
 addopts = ["--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+source = ["pytest_csv"]
+parallel = true
+# Measure pytest-xdist workers.
+patch = ["subprocess"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true

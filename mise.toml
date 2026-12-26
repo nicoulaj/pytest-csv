@@ -14,6 +14,21 @@ run = ["uv run --locked ruff check --fix", "uv run --locked ruff format"]
 description = "Tests, optionally filtered: mise run test tests/test_cli.py"
 run = "uv run --locked pytest --numprocesses auto"
 
+[tasks.test-lowest]
+description = "Tests with the oldest supported versions of pytest and pytest-xdist"
+run = "uv run --isolated --locked --with pytest==8.0.0 --with pytest-xdist==3.6.0 pytest --numprocesses auto"
+
+[tasks.coverage]
+description = "Tests, with a coverage report in build/coverage"
+run = [
+  "uv run --locked coverage erase",
+  # Not with pytest-cov, which starts after pytest has loaded the plugin.
+  "uv run --locked coverage run -m pytest",
+  "uv run --locked coverage combine --quiet",
+  "uv run --locked coverage html --quiet --directory build/coverage --fail-under 0",
+  "uv run --locked coverage report",
+]
+
 [tasks.build]
 description = "Build the source distribution and wheel in dist"
 run = "uv build"

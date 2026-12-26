@@ -13,7 +13,7 @@ pytest-csv
    :target: https://pytest.org
    :alt: pytest supported versions
 
-.. image:: https://github.com/nicoulaj/pytest-csv/actions/workflows/tests.yml/badge.svg
+.. image:: https://github.com/nicoulaj/pytest-csv/actions/workflows/build.yml/badge.svg
    :target: https://github.com/nicoulaj/pytest-csv/actions
    :alt: continuous integration
 

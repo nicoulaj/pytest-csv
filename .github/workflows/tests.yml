@@ -68,12 +68,3 @@ jobs:
         env:
           PYTEST: ${{ matrix.pytest }}
           XDIST: ${{ matrix.xdist }}
-
-      - name: Publish code coverage to CodeClimate
-        uses: paambaati/codeclimate-action@v2.7.5
-        if: matrix.os.name == 'linux' && matrix.python == '3.9' && matrix.pytest == '6.2' && matrix.xdist == '2.2'
-        continue-on-error: true
-        with:
-          coverageLocations: ${{github.workspace}}/build/tests/*/reports/coverage.xml:coverage.py
-        env:
-          CC_TEST_REPORTER_ID: cf8ac006a2813485a032de53d61605e1879bd399959e3b4d9ced3b39074410ea

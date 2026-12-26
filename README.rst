@@ -9,7 +9,7 @@ pytest-csv
    :target: https://pypi.org/project/pytest-csv
    :alt: pypi package
 
-.. image:: https://img.shields.io/badge/pytest-6.0%2B-green.svg
+.. image:: https://img.shields.io/badge/pytest-8%2B-green.svg
    :target: https://pytest.org
    :alt: pytest supported versions
 

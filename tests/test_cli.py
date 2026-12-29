@@ -133,6 +133,24 @@ def test_add_columns_01(testdir):
     )
 
 
+def test_append_custom_column_headers(testdir):
+    testdir.makeconftest("""
+        def pytest_csv_register_columns(columns):
+            columns['number'] = lambda item, report: {1: item.name}
+            columns['blank'] = lambda item, report: {None: report.outcome}
+    """)
+    testdir.makepyfile("""
+        def test_one(): pass
+        def test_two(): pass
+    """)
+
+    options = ['--csv', 'tests.csv', '--csv-append', '--csv-columns', 'number,blank']
+    for name in ('one', 'two'):
+        testdir.runpytest('-k', name, *options).assert_outcomes(passed=1, deselected=1)
+
+    assert Path('tests.csv').read_text().splitlines() == ['1,', 'test_one,passed', 'test_two,passed']
+
+
 def test_append_reports(testdir):
     testdir.makepyfile("""
         def test_one():

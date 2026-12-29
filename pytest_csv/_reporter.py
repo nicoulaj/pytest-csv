@@ -129,7 +129,9 @@ class CSVReporter:
             existing = next(csv.reader(out, delimiter=self._delimiter, quotechar=self._quote_char, strict=True))
         except (csv.Error, UnicodeDecodeError) as error:
             raise pytest.UsageError(f'cannot append to {self._csv_path}: invalid CSV header') from error
-        if existing != header:
+        # Custom columns can use non-string keys. Compare them as csv.writer writes them.
+        expected = ['' if name is None else str(name) for name in header]
+        if existing != expected:
             raise pytest.UsageError(f'cannot append to {self._csv_path}: CSV header does not match selected columns')
 
         # Check the last byte without reading the whole report or seeking into a UTF-8 character.

@@ -16,6 +16,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+from pathlib import Path
+
 import pytest
 
 from pytest_csv.column import *
@@ -129,6 +131,68 @@ def test_add_columns_01(testdir):
             (USER, '.+'),
         ],
     )
+
+
+def test_append_custom_column_headers(testdir):
+    testdir.makeconftest("""
+        def pytest_csv_register_columns(columns):
+            columns['number'] = lambda item, report: {1: item.name}
+            columns['blank'] = lambda item, report: {None: report.outcome}
+    """)
+    testdir.makepyfile("""
+        def test_one(): pass
+        def test_two(): pass
+    """)
+
+    options = ['--csv', 'tests.csv', '--csv-append', '--csv-columns', 'number,blank']
+    for name in ('one', 'two'):
+        testdir.runpytest('-k', name, *options).assert_outcomes(passed=1, deselected=1)
+
+    assert Path('tests.csv').read_text().splitlines() == ['1,', 'test_one,passed', 'test_two,passed']
+
+
+def test_append_reports(testdir):
+    testdir.makepyfile("""
+        def test_one():
+            pass
+
+        def test_two():
+            pass
+    """)
+    options = ['--csv', 'tests.csv', '--csv-columns', 'name,status', '--csv-delimiter', '|']
+
+    for name in ('one', 'two'):
+        testdir.runpytest('-k', name, *options, '--csv-append').assert_outcomes(passed=1, deselected=1)
+
+    report = Path('tests.csv')
+    assert report.read_text().splitlines() == ['name|status', 'test_one|passed', 'test_two|passed']
+
+    testdir.runpytest('-k', 'two', *options).assert_outcomes(passed=1, deselected=1)
+    assert report.read_text().splitlines() == ['name|status', 'test_two|passed']
+
+
+@pytest.mark.parametrize('previous', ['', 'name,status\ntest_one,passed'])
+def test_append_without_final_newline(testdir, previous):
+    testdir.makepyfile('def test_two(): pass')
+    report = Path('tests.csv')
+    report.write_text(previous)
+
+    testdir.runpytest('--csv', 'tests.csv', '--csv-append', '--csv-columns', 'name,status').assert_outcomes(passed=1)
+
+    assert report.read_text().splitlines() == [*(previous or 'name,status').splitlines(), 'test_two,passed']
+
+
+@pytest.mark.parametrize('previous', [b'status,name\r\npassed,test_one\r\n', b'"unterminated', b'\xff'])
+def test_append_invalid_header(testdir, previous):
+    testdir.makepyfile('def test_two(): pass')
+    report = Path('tests.csv')
+    report.write_bytes(previous)
+
+    result = testdir.runpytest('--csv', 'tests.csv', '--csv-append', '--csv-columns', 'name,status')
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(['ERROR: *tests.csv*header*'])
+    assert report.read_bytes() == previous
 
 
 def test_custom_delimiter(testdir):

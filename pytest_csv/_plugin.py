@@ -34,6 +34,11 @@ def pytest_addoption(parser):
         help='create CSV report file at given path',
     )
     group.addoption(
+        '--csv-append',
+        action='store_true',
+        help='append to a CSV report with the same columns instead of overwriting it',
+    )
+    group.addoption(
         '--csv-columns',
         dest='csv_columns',
         action='store',
@@ -96,6 +101,7 @@ def pytest_configure(config):
             columns=columns,
             delimiter=config.option.csv_delimiter,
             quote_char=config.option.csv_quote_char,
+            append=config.option.csv_append,
         )
         config.pluginmanager.register(config._csv_reporter)
 

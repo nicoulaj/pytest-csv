@@ -29,11 +29,12 @@ RESULT_COLUMNS = {STATUS, SUCCESS, MESSAGE, DURATION, DURATION_FORMATTED, PROPER
 
 
 class CSVReporter:
-    def __init__(self, csv_path, columns, delimiter, quote_char):
+    def __init__(self, csv_path, columns, delimiter, quote_char, append=False):
         self._csv_path = csv_path
         self._columns = columns
         self._delimiter = delimiter
         self._quote_char = quote_char
+        self._append = append
         self._rows = []
         self._written = False
         self._indexes = {}
@@ -105,10 +106,14 @@ class CSVReporter:
             for column_id in self._columns
         }
 
-        with open(self._csv_path, 'w', newline='', encoding='utf-8') as out:
+        header = [name for column_id in self._columns for name in headers[column_id]]
+        with open(self._csv_path, 'a+' if self._append else 'w', newline='', encoding='utf-8') as out:
             writer = csv.writer(out, delimiter=self._delimiter, quotechar=self._quote_char, quoting=csv.QUOTE_MINIMAL)
 
-            writer.writerow([header for column_id in self._columns for header in headers[column_id]])
+            if self._append and out.tell():
+                self._prepare_append(out, header)
+            else:
+                writer.writerow(header)
 
             for row in rows:
                 writer.writerow(
@@ -117,6 +122,24 @@ class CSVReporter:
 
         self._written = True
         session.config.hook.pytest_csv_written(csv_path=self._csv_path)
+
+    def _prepare_append(self, out, header):
+        out.seek(0)
+        try:
+            existing = next(csv.reader(out, delimiter=self._delimiter, quotechar=self._quote_char, strict=True))
+        except (csv.Error, UnicodeDecodeError) as error:
+            raise pytest.UsageError(f'cannot append to {self._csv_path}: invalid CSV header') from error
+        # Custom columns can use non-string keys. Compare them as csv.writer writes them.
+        expected = ['' if name is None else str(name) for name in header]
+        if existing != expected:
+            raise pytest.UsageError(f'cannot append to {self._csv_path}: CSV header does not match selected columns')
+
+        # Check the last byte without reading the whole report or seeking into a UTF-8 character.
+        out.buffer.seek(-1, os.SEEK_END)
+        last = out.buffer.read(1)
+        out.seek(0, os.SEEK_END)
+        if last not in (b'\r', b'\n'):
+            out.write('\r\n')
 
     def pytest_terminal_summary(self, terminalreporter):
         if self._written:

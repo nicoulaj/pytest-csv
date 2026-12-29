@@ -42,6 +42,17 @@ Usage
 
     pytest --csv tests.csv
 
+* To collect results from successive runs in one report:
+
+  ::
+
+    pytest tests/unit --csv tests.csv
+    pytest tests/integration --csv tests.csv --csv-append
+
+  By default, each run replaces the report. With ``--csv-append``, the first run writes the header if the file is
+  missing or empty. Later runs add rows only if the header matches, including column order. Use the same delimiter,
+  quote character and columns for each run. Columns derived from parameters or properties can vary between runs.
+
 * To customize the CSV delimiter/quoting characters:
 
   ::
